@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Edit Requirement | Idea Marketplace</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    .glass {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-indigo-900 via-purple-800 to-pink-700 min-h-screen text-white flex items-center justify-center px-4">
+
+<div class="glass w-full max-w-xl p-6 rounded-2xl shadow-xl">
+
+  <h2 class="text-2xl font-bold mb-4 text-center">Edit Requirement</h2>
+
+  <form id="editForm" class="space-y-4">
+
+    <div>
+      <label class="block mb-1">Title</label>
+      <input id="title" required
+        class="w-full p-2 rounded text-black" />
+    </div>
+
+    <div>
+      <label class="block mb-1">Description</label>
+      <textarea id="description" required
+        class="w-full p-2 rounded text-black"></textarea>
+    </div>
+
+    <div>
+      <label class="block mb-1">Budget</label>
+      <input id="budget" type="number"
+        class="w-full p-2 rounded text-black" />
+    </div>
+
+    <div>
+      <label class="block mb-1">Deadline</label>
+      <input id="deadline" type="date"
+        class="w-full p-2 rounded text-black" />
+    </div>
+
+    <div>
+      <label class="block mb-1">Status</label>
+      <select id="status" class="w-full p-2 rounded text-black">
+        <option value="open">Open</option>
+        <option value="closed">Closed</option>
+      </select>
+    </div>
+
+    <div class="flex justify-between mt-6">
+      <button type="button" onclick="goBack()"
+        class="bg-gray-600 px-4 py-2 rounded hover:bg-gray-700">
+        Cancel
+      </button>
+
+      <button type="submit"
+        class="bg-green-500 px-4 py-2 rounded font-semibold hover:bg-green-600">
+        Update Requirement
+      </button>
+    </div>
+
+  </form>
+
+</div>
+
+<script>
+const token = localStorage.getItem("token");
+const params = new URLSearchParams(window.location.search);
+const requirementId = params.get("id");
+
+if (!token || !requirementId) {
+  alert("Invalid access");
+  window.location.href = "company.html";
+}
+
+/* ================= LOAD REQUIREMENT ================= */
+async function loadRequirement() {
+  const res = await fetch(
+    `http://localhost:5001/api/requirements/${requirementId}`,
+    { headers: { Authorization: "Bearer " + token } }
+  );
+
+  const req = await res.json();
+
+  title.value = req.title;
+  description.value = req.description;
+  budget.value = req.budget || "";
+  status.value = req.status || "open";
+
+  if (req.deadline) {
+    deadline.value = req.deadline.split("T")[0];
+  }
+}
+
+/* ================= UPDATE ================= */
+document.getElementById("editForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const res = await fetch(
+    `http://localhost:5001/api/requirements/${requirementId}`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token
+      },
+      body: JSON.stringify({
+        title: title.value,
+        description: description.value,
+        budget: budget.value,
+        deadline: deadline.value,
+        status: status.value
+      })
+    }
+  );
+
+  const data = await res.json();
+  alert(data.message || "Requirement updated");
+  window.location.href = "company.html";
+});
+
+function goBack() {
+  window.location.href = "company.html";
+}
+
+loadRequirement();
+</script>
+
+</body>
+</html>

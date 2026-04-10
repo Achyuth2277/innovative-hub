@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creator Profile - Idea Marketplace</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+  <style>
+    .glass {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-indigo-900 via-purple-800 to-pink-700 min-h-screen text-white flex flex-col items-center px-4 py-10">
+
+<h1 class="text-3xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-pink-400 to-indigo-400">
+  Creator Profile
+</h1>
+
+<div class="glass w-full max-w-3xl p-8 rounded-2xl shadow-xl">
+  <div class="space-y-3 mb-6">
+    <div class="flex justify-between">
+      <span class="font-semibold">Name:</span>
+      <span id="creatorName" class="text-gray-200">Loading...</span>
+    </div>
+
+    <div class="flex justify-between">
+      <span class="font-semibold">Email:</span>
+      <span id="creatorEmail" class="text-gray-200">Loading...</span>
+    </div>
+
+    <div class="flex justify-between">
+      <span class="font-semibold">Member Since:</span>
+      <span id="creatorJoinDate" class="text-gray-200">N/A</span>
+    </div>
+  </div>
+
+  <div class="mt-6">
+    <h3 class="text-xl font-semibold mb-3">Ideas by this Creator</h3>
+    <div id="creatorIdeas" class="space-y-4">
+      <p class="text-gray-200">Loading ideas...</p>
+    </div>
+  </div>
+
+  <a href="company.html"
+     class="inline-block mt-6 bg-gradient-to-r from-indigo-500 to-pink-500 text-white px-5 py-2 rounded-xl font-semibold shadow-lg hover:scale-105 transition">
+    Back to Dashboard
+  </a>
+</div>
+
+<script>
+const BASE_URL = "http://localhost:5001";
+
+async function loadCreatorProfile() {
+  const token = localStorage.getItem("token");
+  const role = localStorage.getItem("role");
+
+  if (!token || role !== "company") {
+    alert("Company login required");
+    window.location.href = "indexlogin.html";
+    return;
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const creatorId = params.get("id");
+  if (!creatorId) {
+    alert("Creator not found");
+    window.location.href = "company.html";
+    return;
+  }
+
+  try {
+    const res = await fetch(`${BASE_URL}/api/creators/${creatorId}`, {
+      headers: { Authorization: "Bearer " + token }
+    });
+    const creator = await res.json();
+
+    document.getElementById("creatorName").textContent = creator.name || "N/A";
+    document.getElementById("creatorEmail").textContent = creator.email || "N/A";
+
+    const resIdeas = await fetch(`${BASE_URL}/api/ideas/by-creator/${creatorId}`, {
+      headers: { Authorization: "Bearer " + token }
+    });
+    const ideas = await resIdeas.json();
+
+    const container = document.getElementById("creatorIdeas");
+    container.innerHTML = "";
+
+    if (!Array.isArray(ideas) || ideas.length === 0) {
+      container.innerHTML = "<p class='text-gray-200'>No ideas uploaded.</p>";
+      return;
+    }
+
+    ideas.forEach((idea) => {
+      const div = document.createElement("div");
+      div.className = "glass p-4 rounded-xl border-l-4 border-pink-400";
+
+      div.innerHTML = `
+        <h4 class="font-semibold text-lg">${idea.title}</h4>
+        <p class="text-gray-200 mt-1">${idea.description || "No description"}</p>
+        <div class="flex justify-between items-center mt-3 gap-3">
+          <span class="font-semibold text-pink-300">Price: Rs.${idea.reward || 0}</span>
+          <div class="flex gap-2">
+            <button
+              onclick="openChat('${idea._id}', '${creatorId}')"
+              class="bg-indigo-500 text-white px-4 py-1 rounded-lg font-semibold hover:bg-indigo-600 transition">
+              Chat
+            </button>
+            <button
+              onclick="buyIdea('${idea._id}', '${creatorId}')"
+              class="bg-green-500 text-white px-4 py-1 rounded-lg font-semibold hover:bg-green-600 transition">
+              Buy Idea
+            </button>
+          </div>
+        </div>
+      `;
+
+      container.appendChild(div);
+    });
+  } catch (err) {
+    console.error(err);
+    alert("Failed to load creator profile");
+  }
+}
+
+async function buyIdea(ideaId, creatorId) {
+  const token = localStorage.getItem("token");
+
+  try {
+    const res = await fetch(`${BASE_URL}/api/payment/create-order`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token
+      },
+      body: JSON.stringify({ ideaId, creatorId })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || !data.order) {
+      alert(data.message || "Payment initiation failed");
+      return;
+    }
+
+    if (data.mode === "manual") {
+      await fetch(`${BASE_URL}/api/payment/save`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + token
+        },
+        body: JSON.stringify({
+          ideaId,
+          creatorId,
+          amount: data.amount,
+          razorpayOrderId: data.order.id,
+          razorpayPaymentId: "manual_payment"
+        })
+      });
+
+      alert("Payment saved in manual mode");
+      location.reload();
+      return;
+    }
+
+    const options = {
+      key: data.key,
+      amount: data.order.amount,
+      currency: "INR",
+      name: "Idea Marketplace",
+      description: "Purchase Idea",
+      order_id: data.order.id,
+      handler: async function (response) {
+        await fetch(`${BASE_URL}/api/payment/save`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + token
+          },
+          body: JSON.stringify({
+            ideaId,
+            creatorId,
+            amount: data.amount,
+            razorpayOrderId: response.razorpay_order_id,
+            razorpayPaymentId: response.razorpay_payment_id
+          })
+        });
+
+        alert("Payment successful");
+        location.reload();
+      }
+    };
+
+    new Razorpay(options).open();
+  } catch (err) {
+    console.error("PAYMENT ERROR:", err);
+    alert("Server not reachable");
+  }
+}
+
+async function openChat(ideaId, creatorId) {
+  const token = localStorage.getItem("token");
+
+  if (!ideaId) {
+    alert("Missing ideaId for chat");
+    return;
+  }
+
+  if (!creatorId) {
+    alert("Missing creatorId for chat");
+    return;
+  }
+
+  try {
+    const res = await fetch(`${BASE_URL}/api/chat/interest/${ideaId}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token
+      },
+      body: JSON.stringify({ creatorId })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || !data.chatRoom) {
+      console.error("OPEN CHAT ERROR:", data);
+      alert(data.message || "Unable to open chat");
+      return;
+    }
+
+    window.location.href = `chat.html?chatId=${data.chatRoom._id}`;
+  } catch (err) {
+    console.error(err);
+    alert("Failed to open chat");
+  }
+}
+
+window.addEventListener("DOMContentLoaded", loadCreatorProfile);
+</script>
+
+</body>
+</html>

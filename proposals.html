@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Proposals Inbox</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    .glass {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-indigo-900 via-purple-800 to-pink-700 min-h-screen text-white p-6">
+
+<h2 class="text-2xl font-bold mb-4">📥 Proposals Inbox</h2>
+
+<div id="inbox" class="space-y-4"></div>
+
+<button onclick="goBack()"
+  class="mt-6 bg-gray-700 px-4 py-2 rounded-lg font-semibold hover:bg-gray-800">
+  ← Back
+</button>
+
+<script>
+const token = localStorage.getItem("token");
+const params = new URLSearchParams(window.location.search);
+const requirementId = params.get("requirementId");
+
+async function loadInbox() {
+  const res = await fetch(
+    `http://localhost:5001/api/requirements/${requirementId}/proposals`,
+    { headers: { Authorization: "Bearer " + token } }
+  );
+
+  if (!res.ok) {
+    alert("Failed to load proposals");
+    return;
+  }
+
+  const proposals = await res.json();
+  const inbox = document.getElementById("inbox");
+  inbox.innerHTML = "";
+
+  if (!proposals.length) {
+    inbox.innerHTML = "<p>No proposals yet.</p>";
+    return;
+  }
+
+  proposals.forEach(p => {
+    inbox.innerHTML += `
+      <div class="glass p-4 rounded-xl shadow">
+        <div class="flex justify-between items-center mb-2">
+          <div>
+            <h4 class="font-semibold text-lg">
+              ${p.creator?.name || "Creator"}
+            </h4>
+            <p class="text-sm text-gray-200">
+              ${p.creator?.email || ""}
+            </p>
+          </div>
+          <span class="text-sm text-gray-300">
+            ${new Date(p.createdAt).toLocaleDateString()}
+          </span>
+        </div>
+
+        <p class="text-gray-100 mb-2">
+          ${p.message || "No message"}
+        </p>
+
+        <div class="flex justify-between items-center">
+          <span class="font-semibold text-pink-300">
+            Budget: ₹${p.budget || 0}
+          </span>
+
+          <button
+            class="bg-green-500 px-4 py-1 rounded-lg font-semibold hover:bg-green-600">
+            Reply
+          </button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function goBack() {
+  history.back();
+}
+
+loadInbox();
+</script>
+
+</body>
+</html>

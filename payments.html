@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payments | Idea Marketplace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .glass {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-900 via-purple-800 to-pink-700 min-h-screen text-white px-4 py-10">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex justify-between items-center mb-6">
+      <div>
+        <h1 class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-pink-400 to-indigo-400">
+          Payments
+        </h1>
+        <p id="subtitle" class="text-gray-200 mt-1">Loading payment history...</p>
+      </div>
+      <a id="backLink" href="indexlogin.html" class="border border-white text-white px-4 py-2 rounded-xl hover:bg-white hover:text-indigo-900 transition">
+        Back
+      </a>
+    </div>
+
+    <div id="paymentsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <p class="col-span-full text-gray-200">Loading payments...</p>
+    </div>
+  </div>
+
+<script>
+const BASE_URL = "http://localhost:5001";
+const token = localStorage.getItem("token");
+const role = localStorage.getItem("role");
+
+if (!token || !role) {
+  alert("Please login first");
+  window.location.href = "indexlogin.html";
+}
+
+document.getElementById("backLink").href = role === "company" ? "company.html" : "creator.html";
+document.getElementById("subtitle").textContent =
+  role === "company" ? "Ideas purchased by your company" : "Payments received for your ideas";
+
+async function loadPayments() {
+  try {
+    const res = await fetch(`${BASE_URL}/api/payment/mine`, {
+      headers: {
+        Authorization: "Bearer " + token
+      }
+    });
+
+    const data = await res.json();
+    const grid = document.getElementById("paymentsGrid");
+    grid.innerHTML = "";
+
+    if (!Array.isArray(data) || data.length === 0) {
+      grid.innerHTML = `<p class="col-span-full text-gray-200">No payments found.</p>`;
+      return;
+    }
+
+    data.forEach((payment) => {
+      grid.innerHTML += `
+        <div class="glass p-5 rounded-2xl shadow-lg">
+          <h3 class="text-lg font-semibold mb-2">${payment.ideaId?.title || "Idea payment"}</h3>
+          <div class="text-gray-200 space-y-1">
+            <p><b>Amount:</b> Rs.${payment.amount || 0}</p>
+            <p><b>Status:</b> ${payment.status || "SUCCESS"}</p>
+            <p><b>Idea Status:</b> ${payment.ideaId?.status || "sold"}</p>
+            <p><b>${role === "company" ? "Creator" : "Company"}:</b> ${
+              role === "company"
+                ? (payment.creatorId?.name || "-")
+                : (payment.companyId?.name || "-")
+            }</p>
+            <p><b>Saved On:</b> ${new Date(payment.createdAt).toLocaleString()}</p>
+          </div>
+        </div>
+      `;
+    });
+  } catch (err) {
+    console.error(err);
+    document.getElementById("paymentsGrid").innerHTML =
+      `<p class="col-span-full text-red-200">Failed to load payments.</p>`;
+  }
+}
+
+loadPayments();
+</script>
+</body>
+</html>

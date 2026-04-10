@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creator Dashboard - Idea Marketplace</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    .glass {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-indigo-900 via-purple-800 to-pink-700 min-h-screen text-white">
+
+<div class="container mx-auto px-4 py-6">
+
+  <!-- PROFILE SUMMARY -->
+  <section class="glass p-5 rounded-2xl shadow-xl mb-6">
+    <div class="flex items-center gap-5">
+      <img
+        id="creatorProfileImage"
+        src="https://via.placeholder.com/120"
+        alt="Profile Picture"
+        class="w-[120px] h-[120px] rounded-full object-cover border-2 border-white/30"
+      />
+      <div>
+        <h2 id="creatorName" class="text-2xl font-bold">Loading...</h2>
+        <p id="creatorBio" class="text-gray-200">No bio added</p>
+        <p class="mt-1"><strong>Skills:</strong> <span id="creatorSkills">Not listed</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HEADER -->
+  <header class="glass flex flex-wrap justify-between items-center p-4 rounded-2xl shadow-xl mb-6">
+    <div class="flex items-center gap-3">
+      <div class="bg-gradient-to-r from-indigo-500 to-pink-500 text-white font-bold px-4 py-2 rounded-full">
+        IM
+      </div>
+      <div>
+        <div class="font-semibold text-lg">Idea Marketplace</div>
+        <div class="text-sm text-gray-200">Creator Dashboard</div>
+      </div>
+    </div>
+
+    <nav class="flex flex-wrap gap-5 text-gray-200 font-medium mt-3 md:mt-0">
+      <a href="home.html" class="hover:text-white">Marketplace</a>
+      <a href="creator.html" class="hover:text-white">My Dashboard</a>
+      <a href="com in cre.html" class="hover:text-white">View Requirements</a>
+      <a href="#" onclick="openAccountSidebar()" class="hover:text-white">Account</a>
+    </nav>
+  </header>
+
+  <!-- ACCOUNT SIDEBAR -->
+  <div id="accountSidebar"
+       class="fixed top-0 right-[-320px] w-[300px] h-full glass p-5 transition-all duration-300 z-[1001]">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-lg font-semibold">Account</h3>
+      <span class="cursor-pointer text-2xl" onclick="closeAccountSidebar()">×</span>
+    </div>
+
+    <button class="w-full bg-indigo-600 text-white py-2 rounded-lg mb-3"
+            onclick="goToEditProfile()">Edit Profile</button>
+
+    <button class="w-full bg-purple-600 text-white py-2 rounded-lg mb-3"
+            onclick="switchAccount()">Switch Account</button>
+
+    <button class="w-full bg-red-600 text-white py-2 rounded-lg"
+            onclick="logout()">Logout</button>
+  </div>
+
+  <div id="sidebarOverlay"
+       class="fixed inset-0 bg-black/40 hidden z-[1000]"
+       onclick="closeAccountSidebar()"></div>
+
+  <!-- HERO + STATS -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+
+    <!-- Hero Card -->
+    <div class="md:col-span-2 glass p-6 rounded-2xl shadow-xl">
+      <h1 class="text-3xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-pink-400 to-indigo-400">
+        Welcome, Creator!
+      </h1>
+      <p class="text-gray-200 mb-4">
+        Manage your ideas and proposals.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button onclick="window.location.href='idea.html'"
+          class="bg-gradient-to-r from-indigo-500 to-pink-500 text-white px-5 py-2 rounded-xl font-semibold shadow-lg hover:scale-105 transition">
+          + Upload New Idea
+        </button>
+
+        <button onclick="window.location.href='com in cre.html'"
+          class="border border-white text-white px-5 py-2 rounded-xl font-semibold hover:bg-white hover:text-indigo-900 transition">
+          View Requirements
+        </button>
+        <button onclick="window.location.href='payments.html'"
+          class="border border-white text-white px-5 py-2 rounded-xl font-semibold hover:bg-white hover:text-indigo-900 transition">
+          Payments
+        </button>
+        <button onclick="window.location.href='chat.html'"
+          class="border border-white text-white px-5 py-2 rounded-xl font-semibold hover:bg-white hover:text-indigo-900 transition">
+          Open Chats
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 gap-4">
+      <div class="glass p-4 rounded-xl text-center">
+        <span class="text-gray-200">Total Ideas</span>
+        <b class="text-xl text-pink-300" id="totalIdeas">0</b>
+      </div>
+
+      <div class="glass p-4 rounded-xl text-center">
+        <span class="text-gray-200">Proposals Sent</span>
+        <b class="text-xl text-indigo-300" id="proposalsSent">0</b>
+      </div>
+
+      <div class="glass p-4 rounded-xl text-center">
+        <span class="text-gray-200">Deals Closed</span>
+        <b class="text-xl text-green-300" id="dealsClosed">0</b>
+      </div>
+
+      <div class="glass p-4 rounded-xl text-center">
+        <span class="text-gray-200">Earnings</span>
+        <b class="text-xl text-purple-300" id="earnings">$0</b>
+      </div>
+    </div>
+  </section>
+
+  <!-- IDEAS TABLE -->
+  <section class="glass p-6 rounded-xl shadow-xl mb-6">
+
+    <div class="flex flex-wrap justify-between items-center mb-4 gap-3">
+      <h2 class="text-lg font-semibold text-white">Your Ideas</h2>
+
+      <div class="flex gap-3">
+        <button onclick="window.location.href='idea.html'"
+          class="bg-gradient-to-r from-indigo-500 to-pink-500 text-white px-4 py-2 rounded-xl font-semibold">
+          + Add Idea
+        </button>
+
+        <button id="exportCreatorBtn"
+          class="border border-white text-white px-4 py-2 rounded-xl font-semibold">
+          Export
+        </button>
+        <button onclick="deleteSelectedIdeas()"
+        class="bg-red-600 px-4 py-2 rounded-lg font-semibold hover:bg-red-700">
+        Delete Selected
+      </button>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left">
+        <thead>
+  <tr class="border-b border-gray-400">
+    <th class="p-2">Select</th>
+    <th class="p-2">Idea Title</th>
+    <th class="p-2">Status</th>
+    <th class="p-2">Company</th>
+    <th class="p-2">Date</th>
+    <th class="p-2">Budget</th>
+    <th class="p-2">Actions</th>
+  </tr>
+</thead>
+        <tbody id="ideasTable"></tbody>
+      </table>
+    </div>
+
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="text-center text-gray-200 text-sm mt-6">
+    © 2025 Idea Marketplace
+  </footer>
+
+</div>
+
+<script>
+/* ================= AUTH ================= */
+const token = localStorage.getItem("token");
+const role = localStorage.getItem("role");
+
+if (!token) {
+  alert("Please login first");
+  window.location.href = "indexlogin.html";
+}
+if (role !== "creator") {
+  alert("Creator access only");
+  window.location.href = "company.html";
+}
+
+/* ================= PROFILE ================= */
+async function loadCreatorProfile() {
+  const res = await fetch("http://localhost:5001/api/creators/my-profile", {
+    headers: { Authorization: "Bearer " + token }
+  });
+  const user = await res.json();
+
+  creatorName.textContent = user.name || "Creator";
+  creatorBio.textContent = user.bio || "No bio added";
+  creatorSkills.textContent = user.skills || "Not listed";
+  const baseURL = "http://localhost:5001";
+
+if (user.profileImage) {
+  creatorProfileImage.src = baseURL + user.profileImage;
+} else {
+  creatorProfileImage.src = baseURL + "/uploads/profiles/default.png";
+}
+
+}
+
+/* ================= IDEAS ================= */
+async function loadCreatorIdeas() {
+  const res = await fetch("http://localhost:5001/api/ideas/my", {
+    headers: { Authorization: "Bearer " + token }
+  });
+  const ideas = await res.json();
+  ideasTable.innerHTML = "";
+
+  if (!ideas.length) {
+    ideasTable.innerHTML = `<tr><td colspan="5" class="text-center p-4">No ideas yet</td></tr>`;
+    return;
+  }
+
+  ideas.forEach(i => {
+  ideasTable.innerHTML += `
+    <tr class="border-b border-gray-600">
+      <td class="p-2">
+        <input type="checkbox" class="idea-checkbox" value="${i._id}">
+      </td>
+      <td class="p-2">${i.title}</td>
+      <td class="p-2">${i.status || "Active"}</td>
+      <td class="p-2">—</td>
+      <td class="p-2">${new Date(i.createdAt).toLocaleDateString()}</td>
+      <td class="p-2">$${i.reward || 0}</td>
+      <td class="p-2">
+        <button
+          onclick="editIdea('${i._id}')"
+          class="bg-blue-500 px-3 py-1 rounded-lg text-sm font-semibold hover:bg-blue-600">
+          Edit
+        </button>
+      </td>
+    </tr>`;
+});
+}
+
+/* ================= STATS ================= */
+async function loadCreatorStats() {
+  const res = await fetch("http://localhost:5001/api/creators/dashboard/stats", {
+    headers: { Authorization: "Bearer " + token }
+  });
+  const data = await res.json();
+
+  totalIdeas.textContent = data.totalIdeas || 0;
+  proposalsSent.textContent = data.proposalsSent || 0;
+  dealsClosed.textContent = data.dealsClosed || 0;
+  earnings.textContent = "$" + (data.earnings || 0);
+}
+
+/* ================= EXPORT ================= */
+exportCreatorBtn.addEventListener("click", async () => {
+  const res = await fetch("http://localhost:5001/api/ideas/my", {
+    headers: { Authorization: "Bearer " + token }
+  });
+  const ideas = await res.json();
+
+  let csv = "Title,Status,Budget\n";
+  ideas.forEach(i => csv += `"${i.title}","${i.status}",${i.reward}\n`);
+
+  const blob = new Blob([csv], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "my_ideas.csv";
+  a.click();
+});
+
+/* ================= SIDEBAR ================= */
+function openAccountSidebar() {
+  accountSidebar.style.right = "0";
+  sidebarOverlay.classList.remove("hidden");
+}
+function closeAccountSidebar() {
+  accountSidebar.style.right = "-320px";
+  sidebarOverlay.classList.add("hidden");
+}
+function logout() {
+  localStorage.clear();
+  window.location.href = "indexlogin.html";
+}
+function switchAccount() {
+  logout();
+}
+function goToEditProfile() {
+  window.location.href = "creatorProfileEdit.html";
+}
+
+/* INIT */
+window.addEventListener("DOMContentLoaded", () => {
+  loadCreatorProfile();
+  loadCreatorIdeas();
+  loadCreatorStats();
+});
+async function deleteSelectedIdeas() {
+  const selected = document.querySelectorAll(".idea-checkbox:checked");
+
+  if (selected.length === 0) {
+    alert("Please select at least one idea to delete.");
+    return;
+  }
+
+  if (!confirm(`Delete ${selected.length} selected idea(s)?`)) return;
+
+  for (const checkbox of selected) {
+    await fetch(`http://localhost:5001/api/ideas/${checkbox.value}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: "Bearer " + token
+      }
+    });
+  }
+
+  alert("✅ Selected ideas deleted");
+  loadCreatorIdeas(); // refresh table
+}
+function editIdea(ideaId) {
+  window.location.href = `edit_idea.html?id=${ideaId}`;
+}
+</script>
+
+</body>
+</html>

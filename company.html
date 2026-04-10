@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company Dashboard - Idea Marketplace</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-start: #4c1d95;
+      --bg-mid: #6d28d9;
+      --bg-end: #ec4899;
+      --card-bg: rgba(255, 255, 255, 0.12);
+      --card-border: rgba(255, 255, 255, 0.18);
+      --text-main: #f8fafc;
+      --text-sub: #d1d5db;
+      --accent: #ec4899;
+      --accent-soft: rgba(236, 72, 153, 0.2);
+      --radius-xl: 1.5rem;
+      --shadow-soft: 0 18px 48px rgba(76, 29, 149, 0.22);
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(236, 72, 153, 0.18), transparent 24%),
+        radial-gradient(circle at top right, rgba(147, 51, 234, 0.22), transparent 26%),
+        linear-gradient(135deg, var(--bg-start) 0%, var(--bg-mid) 52%, var(--bg-end) 100%);
+      color: var(--text-main);
+    }
+
+    .glass {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+      border-radius: var(--radius-xl);
+    }
+
+    .primary-btn {
+      background: linear-gradient(90deg, #ec4899 0%, #9333ea 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 1rem;
+      box-shadow: 0 14px 34px rgba(147, 51, 234, 0.26);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 40px rgba(236, 72, 153, 0.3);
+    }
+
+    .secondary-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 1rem;
+      box-shadow: 0 0 0 1px rgba(236, 72, 153, 0.06), 0 10px 28px rgba(76, 29, 149, 0.16);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .secondary-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(236, 72, 153, 0.45);
+      background: rgba(236, 72, 153, 0.12);
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: var(--shadow-soft);
+      border-radius: 1.25rem;
+    }
+
+    #requirements-table tr {
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    #requirements-table tr:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    #requirements-table button {
+      border-radius: 0.75rem;
+      box-shadow: 0 10px 24px rgba(76, 29, 149, 0.18);
+    }
+
+    footer {
+      color: var(--text-sub);
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-indigo-900 via-purple-800 to-pink-700 min-h-screen text-white">
+
+<div class="container mx-auto px-4 py-6">
+
+  <!-- HEADER -->
+  <header class="glass flex flex-wrap justify-between items-center p-4 rounded-2xl shadow-xl mb-6">
+    <div class="flex items-center gap-3">
+      <div class="bg-gradient-to-r from-indigo-500 to-pink-500 text-white font-bold px-4 py-2 rounded-full">
+        IM
+      </div>
+      <div>
+        <div class="font-semibold text-lg">Idea Marketplace</div>
+        <div class="text-sm text-gray-200">Company Dashboard</div>
+      </div>
+    </div>
+
+    <nav class="flex flex-wrap gap-5 text-gray-200 font-medium mt-3 md:mt-0">
+      <a href="home.html" class="hover:text-white">Marketplace</a>
+      <a href="cre in com.html" class="hover:text-white">Creators</a>
+      <a href="company.html" class="hover:text-white">My Dashboard</a>
+      <a href="#" onclick="openAccountSidebar()" class="hover:text-white">Account</a>
+    </nav>
+  </header>
+
+  <!-- INBOX BUTTON -->
+  <div class="mb-6">
+    <div class="flex gap-3">
+      <button onclick="window.location.href='company_inbox.html'"
+        class="primary-btn px-5 py-2 font-semibold">
+        View Inbox
+      </button>
+      <button onclick="window.location.href='payments.html'"
+        class="secondary-btn px-5 py-2 font-semibold">
+        Payments
+      </button>
+      <button onclick="window.location.href='chat.html'"
+        class="secondary-btn px-5 py-2 font-semibold">
+        Open Chats
+      </button>
+    </div>
+  </div>
+
+  <!-- ACCOUNT SIDEBAR -->
+  <div id="accountSidebar"
+       class="fixed top-0 right-[-320px] w-[300px] h-full glass p-5 transition-all duration-300 z-[1001]">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-lg font-semibold">Account</h3>
+      <span class="cursor-pointer text-2xl" onclick="closeAccountSidebar()">×</span>
+    </div>
+
+    <button class="w-full primary-btn py-2 mb-3"
+            onclick="goToEditProfile()">Edit Profile</button>
+
+    <button class="w-full secondary-btn py-2 mb-3"
+            onclick="switchAccount()">Switch Account</button>
+
+    <button class="w-full secondary-btn py-2"
+            onclick="logout()">Logout</button>
+  </div>
+
+  <div id="sidebarOverlay"
+       class="fixed inset-0 bg-black/40 hidden z-[1000]"
+       onclick="closeAccountSidebar()"></div>
+
+  <!-- HERO + STATS -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+
+    <!-- Hero Card -->
+    <div class="md:col-span-2 glass p-6 rounded-2xl shadow-xl">
+      <h1 class="text-3xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-pink-400 to-indigo-400">
+        Welcome, Company!
+      </h1>
+      <p class="text-gray-200 mb-4">
+        Manage your requirements and proposals.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <a href="requerments.html"
+           class="primary-btn px-5 py-2 font-semibold inline-flex items-center justify-center">
+          + Post Requirement
+        </a>
+        <a href="cre in com.html"
+           class="secondary-btn px-5 py-2 font-semibold inline-flex items-center justify-center">
+          Browse Creators
+        </a>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 gap-4">
+      <div class="stat-card p-4 text-center">
+        <span class="text-gray-200">Active Requirements</span>
+        <b class="text-xl text-pink-300" id="activeReq">0</b>
+      </div>
+
+      <div class="stat-card p-4 text-center">
+        <span class="text-gray-200">Total Requirements</span>
+        <b class="text-xl text-fuchsia-200" id="totalReq">0</b>
+      </div>
+
+      <div class="stat-card p-4 text-center">
+        <span class="text-gray-200">Deals Closed</span>
+        <b class="text-xl text-pink-200" id="dealsClosed">0</b>
+      </div>
+
+      <div class="stat-card p-4 text-center">
+        <span class="text-gray-200">Budget Spent</span>
+        <b class="text-xl text-violet-200" id="budgetSpent">$0</b>
+      </div>
+    </div>
+  </section>
+
+  <!-- REQUIREMENTS TABLE -->
+  <section class="glass p-6 rounded-xl shadow-xl mb-6">
+
+    <div class="flex flex-wrap justify-between items-center mb-4 gap-3">
+      <h2 class="text-lg font-semibold text-white">Your Requirements</h2>
+
+      <div class="flex gap-3">
+        <a href="requerments.html"
+           class="primary-btn px-4 py-2 font-semibold inline-flex items-center justify-center">
+          + New Requirement
+        </a>
+       <button
+        onclick="deleteSelectedRequirements()"
+        class="secondary-btn px-4 py-2 font-semibold">
+        Delete Selected
+      </button>
+        <button id="exportCompanyBtn"
+                class="secondary-btn px-4 py-2 font-semibold">
+          Export
+        </button>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left">
+        <thead>
+           <tr class="border-b border-gray-400">
+           <th class="p-2">Select</th>
+           <th class="p-2">Requirement</th>
+           <th class="p-2">Status</th>
+           <th class="p-2">Proposals</th>
+           <th class="p-2">Deadline</th>
+           <th class="p-2">Budget</th>
+           <th class="p-2">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="requirements-table"></tbody>
+      </table>
+    </div>
+
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="text-center text-gray-200 text-sm mt-6">
+    © 2025 Idea Marketplace
+  </footer>
+
+</div>
+
+<script>
+  /* ================= REQUIREMENT ACTIONS ================= */
+
+// Edit
+function editRequirement(id) {
+  window.location.href = `edit_requirement.html?id=${id}`;
+}
+
+// Delete single
+async function deleteRequirement(id) {
+  if (!confirm("Delete this requirement?")) return;
+
+  await fetch(`http://localhost:5001/api/requirements/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: "Bearer " + token }
+  });
+
+  loadCompanyRequirements();
+}
+
+// Delete selected
+async function deleteSelectedRequirements() {
+  const selected = document.querySelectorAll(".req-checkbox:checked");
+
+  if (selected.length === 0) {
+    alert("Please select at least one requirement");
+    return;
+  }
+
+  if (!confirm(`Delete ${selected.length} selected requirement(s)?`)) return;
+
+  for (const cb of selected) {
+    await fetch(`http://localhost:5001/api/requirements/${cb.value}`, {
+      method: "DELETE",
+      headers: { Authorization: "Bearer " + token }
+    });
+  }
+
+  loadCompanyRequirements();
+}
+/* ================= AUTH ================= */
+const token = localStorage.getItem("token");
+const role = localStorage.getItem("role");
+
+if (!token) {
+  alert("Please login first");
+  window.location.href = "indexlogin.html";
+}
+if (role !== "company") {
+  alert("Company access only");
+  window.location.href = "creator.html";
+}
+
+/* ================= LOAD REQUIREMENTS ================= */
+async function loadCompanyRequirements() {
+  try {
+    const res = await fetch("http://localhost:5001/api/requirements/company", {
+      headers: { Authorization: "Bearer " + token }
+    });
+
+    const data = await res.json();
+    const tbody = document.getElementById("requirements-table");
+    tbody.innerHTML = "";
+
+    if (!Array.isArray(data) || data.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="text-center p-4">No requirements</td></tr>`;
+      return;
+    }
+
+  data.forEach(req => {
+  tbody.innerHTML += `
+    <tr class="border-b border-gray-600">
+      <td class="p-2">
+        <input type="checkbox" class="req-checkbox" value="${req._id}">
+      </td>
+      <td class="p-2">${req.title}</td>
+      <td class="p-2">${req.status || "open"}</td>
+      <td class="p-2">
+  <div class="flex items-center gap-2">
+    <span class="font-semibold">
+      ${req.applications?.length || 0}
+    </span>
+
+    <button
+      onclick="viewProposals('${req._id}')"
+      class="primary-btn px-2 py-1 text-xs font-semibold">
+      View
+    </button>
+  </div>
+</td>
+      <td class="p-2">${req.deadline ? new Date(req.deadline).toLocaleDateString() : "-"}</td>
+      <td class="p-2">$${req.budget || 0}</td>
+      <td class="p-2 flex gap-2">
+        <button
+          onclick="editRequirement('${req._id}')"
+          class="primary-btn px-3 py-1 text-sm font-semibold">
+          Edit
+        </button>
+      
+      </td>
+    </tr>`;
+});
+  } catch (err) {
+    alert("Failed to load requirements");
+  }
+}
+
+/* ================= STATS ================= */
+async function loadCompanyStats() {
+  const res = await fetch("http://localhost:5001/api/companies/dashboard/stats", {
+    headers: { Authorization: "Bearer " + token }
+  });
+  const data = await res.json();
+
+  document.getElementById("activeReq").textContent = data.activeRequirements || 0;
+  document.getElementById("totalReq").textContent = data.totalRequirements || 0;
+  document.getElementById("dealsClosed").textContent = data.dealsClosed || 0;
+  document.getElementById("budgetSpent").textContent = "$" + (data.budgetSpent || 0);
+}
+
+/* ================= EXPORT ================= */
+document.getElementById("exportCompanyBtn").addEventListener("click", async () => {
+  const res = await fetch("http://localhost:5001/api/requirements/company", {
+    headers: { Authorization: "Bearer " + token }
+  });
+  const data = await res.json();
+
+  let csv = "Title,Status,Budget\n";
+  data.forEach(r => csv += `"${r.title}","${r.status}",${r.budget}\n`);
+
+  const blob = new Blob([csv], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "requirements.csv";
+  a.click();
+});
+
+/* ================= SIDEBAR ================= */
+function openAccountSidebar() {
+  accountSidebar.style.right = "0";
+  sidebarOverlay.classList.remove("hidden");
+}
+function closeAccountSidebar() {
+  accountSidebar.style.right = "-320px";
+  sidebarOverlay.classList.add("hidden");
+}
+function logout() {
+  localStorage.clear();
+  window.location.href = "indexlogin.html";
+}
+function switchAccount() {
+  logout();
+}
+function goToEditProfile() {
+  window.location.href = "companyProfileEdit.html";
+}
+
+/* INIT */
+window.addEventListener("DOMContentLoaded", () => {
+  loadCompanyRequirements();
+  loadCompanyStats();
+});
+function viewProposals(requirementId) {
+  window.location.href = `proposals.html?requirementId=${requirementId}`;
+}
+async function loadCompanyRequirements() {
+  try {
+    /* 🔹 Fetch proposal counts */
+    const countRes = await fetch(
+      "http://localhost:5001/api/applications/counts/requirements",
+      { headers: { Authorization: "Bearer " + token } }
+    );
+    const counts = await countRes.json();
+
+    requirementProposalCount = {};
+    counts.forEach(c => {
+      requirementProposalCount[c._id] = c.total;
+    });
+
+    /* 🔹 Fetch requirements */
+    const res = await fetch("http://localhost:5001/api/requirements/company", {
+      headers: { Authorization: "Bearer " + token }
+    });
+
+    const data = await res.json();
+    const tbody = document.getElementById("requirements-table");
+    tbody.innerHTML = "";
+
+    if (!Array.isArray(data) || data.length === 0) {
+      tbody.innerHTML =
+        `<tr><td colspan="7" class="text-center p-4">No requirements</td></tr>`;
+      return;
+    }
+
+    data.forEach(req => {
+      tbody.innerHTML += `
+        <tr class="border-b border-gray-600">
+          <td class="p-2">
+            <input type="checkbox" class="req-checkbox" value="${req._id}">
+          </td>
+          <td class="p-2">${req.title}</td>
+          <td class="p-2">${req.status}</td>
+
+          <!-- ✅ PROPOSALS COUNT -->
+          <td class="p-2">
+            ${requirementProposalCount[req._id] || 0}
+            <button
+              class="primary-btn ml-2 px-2 py-1 text-xs"
+              onclick="viewProposals('${req._id}')">
+              View
+            </button>
+          </td>
+
+          <td class="p-2">
+            ${req.deadline ? new Date(req.deadline).toLocaleDateString() : "-"}
+          </td>
+
+          <td class="p-2">$${req.budget || 0}</td>
+
+          <td class="p-2">
+            <button
+              class="primary-btn px-3 py-1"
+              onclick="editRequirement('${req._id}')">
+              Edit
+            </button>
+          </td>
+        </tr>
+      `;
+    });
+
+  } catch (err) {
+    console.error(err);
+    alert("Failed to load requirements");
+  }
+}
+</script>
+
+</body>
+</html>

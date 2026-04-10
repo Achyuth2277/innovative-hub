@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chats</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-start: #4c1d95;
+      --bg-mid: #6d28d9;
+      --bg-end: #ec4899;
+      --card-bg: rgba(255, 255, 255, 0.12);
+      --card-border: rgba(255, 255, 255, 0.18);
+      --text-main: #f8fafc;
+      --text-sub: #d1d5db;
+      --accent: #ec4899;
+      --accent-soft: rgba(236, 72, 153, 0.2);
+      --radius-xl: 1.5rem;
+      --shadow-soft: 0 18px 48px rgba(76, 29, 149, 0.22);
+    }
+
+    body {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(236, 72, 153, 0.18), transparent 24%),
+        radial-gradient(circle at top right, rgba(147, 51, 234, 0.22), transparent 26%),
+        linear-gradient(135deg, var(--bg-start) 0%, var(--bg-mid) 52%, var(--bg-end) 100%);
+    }
+
+    .panel {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .room-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .room-card.active {
+      background: linear-gradient(135deg, rgba(109, 40, 217, 0.82), rgba(236, 72, 153, 0.72));
+      border-color: rgba(236, 72, 153, 0.42);
+      box-shadow: 0 16px 35px rgba(236, 72, 153, 0.24);
+    }
+
+    .message-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .message-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+    }
+
+    .primary-btn {
+      background: linear-gradient(90deg, #ec4899 0%, #9333ea 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 1rem;
+      box-shadow: 0 14px 34px rgba(147, 51, 234, 0.26);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 40px rgba(236, 72, 153, 0.3);
+    }
+
+    .secondary-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 1rem;
+      box-shadow: 0 0 0 1px rgba(236, 72, 153, 0.06), 0 10px 28px rgba(76, 29, 149, 0.16);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .secondary-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(236, 72, 153, 0.45);
+      background: rgba(236, 72, 153, 0.12);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-white">
+  <div class="min-h-screen px-4 py-5 md:px-6 md:py-8">
+    <div class="mx-auto max-w-7xl">
+      <header class="panel mb-6 overflow-hidden rounded-[28px]">
+        <div class="flex flex-col gap-6 px-6 py-6 md:flex-row md:items-center md:justify-between md:px-8">
+          <div class="max-w-2xl">
+            <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-pink-300/20 bg-pink-300/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-pink-200">
+              Live Conversations
+            </div>
+            <h1 class="text-3xl font-black tracking-tight text-white md:text-5xl">
+              Messages that feel like a workspace, not a placeholder
+            </h1>
+            <p class="mt-3 max-w-xl text-sm leading-6 text-slate-300 md:text-base">
+              Review idea discussions, jump between rooms quickly, and keep the active thread front and center.
+            </p>
+          </div>
+
+            <div class="flex items-center gap-3">
+              <div class="hidden rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-right md:block">
+                <div class="text-xs uppercase tracking-[0.2em] text-slate-400">Workspace</div>
+                <div id="roleBadge" class="mt-1 text-sm font-semibold text-white">Conversation Hub</div>
+              </div>
+              <a
+                id="backLink"
+                href="indexlogin.html"
+                class="secondary-btn px-5 py-3 text-sm font-semibold"
+              >
+                Back to Dashboard
+              </a>
+          </div>
+        </div>
+      </header>
+
+      <section class="grid grid-cols-1 gap-6 xl:grid-cols-[360px_1fr]">
+        <aside class="panel rounded-[28px] p-4 md:p-5">
+          <div class="mb-5 flex items-center justify-between">
+            <div>
+              <p class="text-xs uppercase tracking-[0.24em] text-slate-400">Inbox</p>
+              <h2 class="mt-1 text-2xl font-bold text-white">Chat Rooms</h2>
+            </div>
+            <div id="chatCount" class="rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-pink-200 shadow-[0_0_0_1px_rgba(236,72,153,0.12)]">
+              0 rooms
+            </div>
+          </div>
+
+          <div class="mb-4 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-slate-300">
+            Choose a room to load its thread. The active room stays highlighted.
+          </div>
+
+          <div class="mb-4">
+            <input
+              id="chatSearch"
+              type="search"
+              placeholder="Search rooms by idea title..."
+              class="w-full rounded-2xl border border-white/10 bg-slate-950/30 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-400 focus:border-pink-300/50"
+            />
+          </div>
+
+          <div id="chatList" class="space-y-3">
+            <p class="rounded-2xl border border-dashed border-white/10 px-4 py-5 text-sm text-slate-400">
+              Loading chats...
+            </p>
+          </div>
+        </aside>
+
+        <main class="panel rounded-[28px] p-4 md:p-5">
+          <div class="mb-5 flex flex-col gap-4 border-b border-white/10 pb-5 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p class="text-xs uppercase tracking-[0.24em] text-slate-400">Active Thread</p>
+              <div id="chatHeader" class="mt-2 text-2xl font-bold text-white">
+                Select a chat to view messages.
+              </div>
+              <div id="chatSubHeader" class="mt-1 text-sm text-slate-400">
+                Your conversation details will appear here.
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <div id="lastUpdated" class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-slate-300">
+                Waiting for updates
+              </div>
+              <div class="rounded-2xl border border-pink-300/20 bg-pink-300/10 px-4 py-3 text-sm text-pink-100 shadow-[0_0_0_1px_rgba(236,72,153,0.08)]">
+                Auto refresh every 8s
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="chatBox"
+            class="message-scroll mb-5 flex min-h-[360px] max-h-[520px] flex-col gap-4 overflow-y-auto rounded-[24px] border border-white/10 bg-gradient-to-b from-white/10 to-white/5 p-4 md:p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+          ></div>
+
+          <form id="messageForm" class="rounded-[24px] border border-white/10 bg-white/5 p-3 shadow-[0_18px_48px_rgba(76,29,149,0.18)]">
+            <div class="mb-3 flex items-center justify-between px-1 text-xs uppercase tracking-[0.18em] text-slate-400">
+              <span id="messageHint">Send a message to continue the thread</span>
+              <span id="messageCount">0 messages</span>
+            </div>
+            <div class="flex flex-col gap-3 md:flex-row">
+              <input
+                id="msg"
+                placeholder="Write a message..."
+                class="min-h-[56px] flex-1 rounded-2xl border border-white/10 bg-slate-950/30 px-4 py-3 text-white outline-none transition placeholder:text-slate-400 focus:border-pink-300/50"
+              />
+              <button
+                type="submit"
+                class="primary-btn px-6 py-3 font-bold"
+              >
+                Send Message
+              </button>
+            </div>
+          </form>
+        </main>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const BASE_URL = "http://localhost:5001";
+    const token = localStorage.getItem("token");
+    const role = localStorage.getItem("role");
+    const params = new URLSearchParams(window.location.search);
+    let CHAT_ID = params.get("chatId");
+    let myChats = [];
+
+    const chatList = document.getElementById("chatList");
+    const chatBox = document.getElementById("chatBox");
+    const chatHeader = document.getElementById("chatHeader");
+    const chatSubHeader = document.getElementById("chatSubHeader");
+    const chatCount = document.getElementById("chatCount");
+    const roleBadge = document.getElementById("roleBadge");
+    const chatSearch = document.getElementById("chatSearch");
+    const lastUpdated = document.getElementById("lastUpdated");
+    const messageCount = document.getElementById("messageCount");
+    const messageHint = document.getElementById("messageHint");
+    const messageInput = document.getElementById("msg");
+    let refreshTimer = null;
+
+    if (!token) {
+      alert("Please login first");
+      window.location.href = "indexlogin.html";
+    }
+
+    document.getElementById("backLink").href = role === "company" ? "company.html" : "creator.html";
+    roleBadge.textContent = role === "company" ? "Company Conversations" : "Creator Conversations";
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatStatus(status) {
+      return status ? status.charAt(0).toUpperCase() + status.slice(1) : "Open";
+    }
+
+    function formatDate(value) {
+      if (!value) return "";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      return date.toLocaleString([], {
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function getActiveParticipantId(chat) {
+      if (!chat) return "";
+      return role === "company"
+        ? String(chat.companyId || "")
+        : String(chat.creatorId || "");
+    }
+
+    function getSenderId(message) {
+      const sender = message.sender || message.senderId || message.userId || message.createdBy;
+      if (!sender) return "";
+      return typeof sender === "string" ? sender : sender._id || sender.id || "";
+    }
+
+    function getMessageOwner(message, chat) {
+      return getSenderId(message) === getActiveParticipantId(chat);
+    }
+
+    function renderRooms() {
+      const query = chatSearch.value.trim().toLowerCase();
+      const filteredChats = myChats.filter((chat) =>
+        (chat.ideaId?.title || "Idea chat").toLowerCase().includes(query)
+      );
+
+      chatCount.textContent = `${filteredChats.length} room${filteredChats.length === 1 ? "" : "s"}`;
+
+      if (!myChats.length) {
+        chatList.innerHTML = `
+          <div class="rounded-[24px] border border-dashed border-white/10 bg-white/5 px-5 py-8 text-center">
+            <div class="text-lg font-semibold text-white">No chats yet</div>
+            <p class="mt-2 text-sm text-slate-400">Start a conversation from an idea or requirement to see it here.</p>
+          </div>
+        `;
+        chatHeader.textContent = "No chat rooms found.";
+        chatSubHeader.textContent = "When a chat is created, it will show up in this panel.";
+        chatBox.innerHTML = `
+          <div class="m-auto max-w-md text-center">
+            <div class="text-2xl font-bold text-white">Nothing to display</div>
+            <p class="mt-2 text-sm text-slate-400">Your message area will appear here once a room exists.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (!filteredChats.length) {
+        chatList.innerHTML = `
+          <div class="rounded-[24px] border border-dashed border-white/10 bg-white/5 px-5 py-8 text-center">
+            <div class="text-lg font-semibold text-white">No matching rooms</div>
+            <p class="mt-2 text-sm text-slate-400">Try a different search term.</p>
+          </div>
+        `;
+        return;
+      }
+
+      chatList.innerHTML = filteredChats.map((chat) => {
+        const isActive = chat._id === CHAT_ID;
+        const title = escapeHtml(chat.ideaId?.title || "Idea chat");
+        const status = escapeHtml(formatStatus(chat.status));
+        const created = formatDate(chat.createdAt);
+
+        return `
+          <button
+            type="button"
+            data-chat-id="${chat._id}"
+            class="room-card ${isActive ? "active" : ""} w-full rounded-[22px] p-4 text-left transition hover:-translate-y-0.5 hover:border-pink-300/30"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="text-base font-bold text-white">${title}</div>
+                <div class="mt-1 text-sm text-slate-300">Discussion room</div>
+                <div class="mt-2 text-xs text-slate-400">${created ? `Opened ${escapeHtml(created)}` : "Ready to chat"}</div>
+              </div>
+              <span class="rounded-full bg-black/20 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-pink-100">
+                ${status}
+              </span>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      chatList.querySelectorAll("[data-chat-id]").forEach((button) => {
+        button.addEventListener("click", () => {
+          CHAT_ID = button.getAttribute("data-chat-id");
+          renderRooms();
+          loadMessages();
+        });
+      });
+    }
+
+    async function loadChats() {
+      const res = await fetch(`${BASE_URL}/api/chat/my-chats`, {
+        headers: {
+          "Authorization": "Bearer " + token
+        }
+      });
+
+      const data = await res.json();
+      myChats = Array.isArray(data) ? data : [];
+
+      if (!CHAT_ID && myChats.length) {
+        CHAT_ID = myChats[0]._id;
+      }
+
+      renderRooms();
+
+      if (CHAT_ID) {
+        loadMessages();
+      }
+    }
+
+    async function loadMessages() {
+      if (!CHAT_ID) {
+        chatBox.innerHTML = `
+          <div class="m-auto max-w-md text-center">
+            <div class="text-2xl font-bold text-white">Select a chat</div>
+            <p class="mt-2 text-sm text-slate-400">Pick a room from the left to load messages.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const chat = myChats.find((item) => item._id === CHAT_ID);
+      chatHeader.textContent = chat ? chat.ideaId?.title || "Idea chat" : "Chat";
+      chatSubHeader.textContent = chat
+        ? `${formatStatus(chat.status)} conversation`
+        : "Conversation thread";
+      messageHint.textContent = chat
+        ? `Chatting about ${chat.ideaId?.title || "this idea"}`
+        : "Send a message to continue the thread";
+
+      const res = await fetch(`${BASE_URL}/api/chat/messages/${CHAT_ID}`, {
+        headers: {
+          "Authorization": "Bearer " + token
+        }
+      });
+
+      const data = await res.json();
+
+      if (!Array.isArray(data)) {
+        chatBox.innerHTML = `
+          <div class="m-auto rounded-[24px] border border-rose-300/20 bg-rose-300/10 px-5 py-6 text-center">
+            <div class="text-lg font-semibold text-white">Unable to load messages</div>
+            <p class="mt-2 text-sm text-rose-100">${escapeHtml(data.message || "Something went wrong.")}</p>
+          </div>
+        `;
+        messageCount.textContent = "0 messages";
+        return;
+      }
+
+      lastUpdated.textContent = `Updated ${formatDate(new Date())}`;
+      messageCount.textContent = `${data.length} message${data.length === 1 ? "" : "s"}`;
+
+      if (data.length === 0) {
+        chatBox.innerHTML = `
+          <div class="m-auto max-w-md text-center">
+            <div class="text-2xl font-bold text-white">Start the conversation</div>
+            <p class="mt-2 text-sm text-slate-400">No messages yet. Send the first one below.</p>
+          </div>
+        `;
+        return;
+      }
+
+      chatBox.innerHTML = data.map((message) => {
+        const mine = getMessageOwner(message, chat);
+        const content = escapeHtml(message.message);
+        const timestamp = formatDate(message.createdAt);
+        const senderName = escapeHtml(
+          message.sender?.name ||
+          message.senderId?.name ||
+          message.userId?.name ||
+          (mine ? "You" : "Partner")
+        );
+
+        return `
+          <div class="flex ${mine ? "justify-end" : "justify-start"}">
+            <div class="max-w-[85%] md:max-w-[70%]">
+              <div class="mb-1 px-2 text-xs font-semibold uppercase tracking-[0.18em] ${mine ? "text-pink-200 text-right" : "text-cyan-200"}">
+                ${senderName}
+              </div>
+              <div class="${mine
+                ? "rounded-[22px] rounded-br-md bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-lg shadow-fuchsia-950/30"
+                : "rounded-[22px] rounded-bl-md border border-white/10 bg-white/10 text-slate-100"} px-4 py-3 leading-6">
+                ${content}
+              </div>
+              <div class="mt-1 px-2 text-[11px] ${mine ? "text-right text-pink-100/80" : "text-slate-400"}">
+                ${escapeHtml(timestamp)}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    document.getElementById("messageForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const text = document.getElementById("msg").value.trim();
+      if (!CHAT_ID || !text) {
+        return;
+      }
+
+      const res = await fetch(`${BASE_URL}/api/chat/message`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({
+          chatRoomId: CHAT_ID,
+          message: text
+        })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert(data.message || "Failed to send message");
+        return;
+      }
+
+      document.getElementById("msg").value = "";
+      loadMessages();
+    });
+
+    messageInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("messageForm").requestSubmit();
+      }
+    });
+
+    chatSearch.addEventListener("input", () => {
+      renderRooms();
+    });
+
+    function startAutoRefresh() {
+      if (refreshTimer) {
+        clearInterval(refreshTimer);
+      }
+
+      refreshTimer = setInterval(() => {
+        if (CHAT_ID) {
+          loadMessages();
+        } else {
+          loadChats();
+        }
+      }, 8000);
+    }
+
+    loadChats();
+    startAutoRefresh();
+  </script>
+</body>
+</html>

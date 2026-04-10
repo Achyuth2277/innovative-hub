@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Edit Idea</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    .glass {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-indigo-900 via-purple-800 to-pink-700 min-h-screen flex items-center justify-center text-white">
+
+<div class="glass w-full max-w-xl p-6 rounded-2xl shadow-xl">
+  <h2 class="text-2xl font-bold mb-5 text-center">Edit Idea</h2>
+
+  <form id="editIdeaForm" class="space-y-4">
+    <input
+      id="title"
+      placeholder="Idea Title"
+      class="w-full p-2 rounded text-black"
+      required
+    />
+
+    <textarea
+      id="description"
+      placeholder="Idea Description"
+      class="w-full p-2 rounded text-black"
+      rows="4"
+      required
+    ></textarea>
+
+    <input
+      id="reward"
+      type="number"
+      placeholder="Budget (₹)"
+      min="1"
+      class="w-full p-2 rounded text-black"
+      required
+    />
+
+    <button
+      type="submit"
+      class="w-full bg-green-500 py-2 rounded-lg font-semibold hover:bg-green-600 transition">
+      Update Idea
+    </button>
+
+    <button
+      type="button"
+      onclick="goBack()"
+      class="w-full bg-gray-600 py-2 rounded-lg font-semibold hover:bg-gray-700 transition">
+      Cancel
+    </button>
+  </form>
+</div>
+
+<script>
+const BASE_URL = "http://localhost:5001";
+const token = localStorage.getItem("token");
+const params = new URLSearchParams(window.location.search);
+const ideaId = params.get("id");
+
+if (!token || !ideaId) {
+  alert("Invalid access");
+  window.location.href = "creator.html";
+}
+
+/* LOAD IDEA DETAILS */
+async function loadIdea() {
+  const res = await fetch(`${BASE_URL}/api/ideas/by-id/${ideaId}`, {
+    headers: { Authorization: "Bearer " + token }
+  });
+
+  if (!res.ok) {
+    alert("Idea not found");
+    window.location.href = "creator.html";
+    return;
+  }
+
+  const idea = await res.json();
+  title.value = idea.title;
+  description.value = idea.description;
+  reward.value = idea.reward;
+}
+
+/* UPDATE IDEA */
+document.getElementById("editIdeaForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  await fetch(`${BASE_URL}/api/ideas/${ideaId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + token
+    },
+    body: JSON.stringify({
+      title: title.value,
+      description: description.value,
+      reward: reward.value
+    })
+  });
+
+  alert("✅ Idea updated successfully");
+  window.location.href = "creator.html";
+});
+
+function goBack() {
+  window.location.href = "creator.html";
+}
+
+loadIdea();
+</script>
+
+</body>
+</html>
